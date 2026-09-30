@@ -41,6 +41,11 @@ population_status:
   "affected": "Affected"
   "expectedReach": "Reached"
 
+# "Protection (overall)" spans the protection AoRs. Fuzzy matching gives it
+# a single AoR's sector, whose rows it then overwrites.
+clusters_without_sector:
+  - "PRO-OVE"
+
 population_status_mapping:
   "Population": "all"
   "In Need": "INN"

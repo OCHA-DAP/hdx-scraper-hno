@@ -134,7 +134,7 @@ class TestDownstreamGeneration:
                     "global-hpc-hno", "Global HPC HNO 2025"
                 )
                 hapi_global_rows = hapi_output.get_global_rows()
-                check.equal(len(hapi_global_rows), 279)
+                check.equal(len(hapi_global_rows), 292)
                 key_value_pairs = list(hapi_global_rows.items())
                 key, value = key_value_pairs[0]
                 check.equal(
@@ -196,12 +196,14 @@ class TestDownstreamGeneration:
                 # quirk (not recognised by hdx-python-pipelineutils' Sector
                 # lookup table) also visible in the old REST-era pipeline
                 # (which flagged it as an unmapped entity) - not introduced by
-                # this migration.
+                # this migration. "Protection (overall)"/PRO-OVE is left
+                # unmapped via clusters_without_sector.
                 check.equal(
                     error_handler.shared_errors["error"],
                     {
                         "HumanitarianNeeds - Global HPC HNO": {
-                            "HumanitarianNeeds - Global HPC HNO - cluster RR not found"
+                            "HumanitarianNeeds - Global HPC HNO - cluster PRO-OVE not found",
+                            "HumanitarianNeeds - Global HPC HNO - cluster RR not found",
                         }
                     },
                 )

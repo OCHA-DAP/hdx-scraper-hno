@@ -28,6 +28,7 @@ class HAPIOutput:
     ) -> None:
         self._max_admin = configuration["max_admin"]
         self._population_status_mapping = configuration["population_status_mapping"]
+        self._clusters_without_sector = configuration.get("clusters_without_sector", [])
 
         self.start_date = iso_string_from_datetime(timeperiod_helper.get_startdate())
         self.end_date = iso_string_from_datetime(timeperiod_helper.get_enddate())
@@ -113,7 +114,10 @@ class HAPIOutput:
             base_hapi_row["admin2_name"] = adm_names[1]
             base_hapi_row["admin_level"] = adm_level
             if cluster:
-                sector_code = self._sector.get_code(cluster)
+                if cluster in self._clusters_without_sector:
+                    sector_code = None
+                else:
+                    sector_code = self._sector.get_code(cluster)
                 if sector_code:
                     base_hapi_row["sector_code"] = sector_code
                     base_hapi_row["sector_name"] = self._sector.get_name(
