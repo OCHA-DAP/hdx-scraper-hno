@@ -88,3 +88,63 @@ hapi_dataset:
       - "resource_hdx_id"
       - "warning"
       - "error"
+
+# Match on names only as source p-codes are from older CODs, where they are for
+# other places eg. MZ0112 is Mueda in the source but Metarica in the global p-codes.
+# MLI also has p-codes used for two places eg. ML0402 is Bla and Segou
+matching_exceptions:
+  - "MLI"
+  - "MOZ"
+
+# Source names that differ from those in the global p-codes
+admin_name_mappings:
+  2:
+    # Soumpi. Operational presence has the name Niafunké with this p-code
+    "MLI|NIAFUNKE": "MLI.006.004"
+
+# Not in the global p-codes at admin 2. Would match Cidade da Matola, Lago and Maua
+admin_fuzzy_dont:
+  - "MOZ|cidade de maputo"
+  - "MOZ|lago niassa"
+  - "MOZ|maquival"
+
+# Units in the global p-codes whose boundaries differ clearly from those that the
+# source uses: at least 25% of the old unit is now in other units or at least 25% of
+# the current unit was in other units. P-codes are left blank for these. Units that
+# changed less or are not known to have changed keep their p-codes
+changed_pcodes:
+  MLI:
+    [
+      MLI.001, MLI.001.001, MLI.001.002, MLI.002, MLI.002.001, MLI.002.004, MLI.003,
+      MLI.003.001, MLI.003.002, MLI.004.001, MLI.004.002, MLI.004.004, MLI.005,
+      MLI.005.001, MLI.005.003, MLI.006, MLI.006.001, MLI.006.002, MLI.006.003,
+      MLI.006.004, MLI.006.005, MLI.007.001, MLI.007.002, MLI.007.003, MLI.008.001,
+      MLI.008.003, MLI.008.004, MLI.010.001, MLI.011.001, MLI.011.002, MLI.012.001,
+      MLI.013.001, MLI.014.001, MLI.015.001, MLI.015.003, MLI.016.001, MLI.016.002,
+      MLI.017.001, MLI.017.002, MLI.018.001, MLI.019.001, MLI.019.003, MLI.020,
+      MLI.020.001
+    ]
+  MOZ:
+    [
+      MOZ.001.001, MOZ.001.004, MOZ.002.005, MOZ.002.007, MOZ.003.001, MOZ.003.017,
+      MOZ.003.020, MOZ.004.001, MOZ.004.007, MOZ.004.009, MOZ.005.001, MOZ.005.003,
+      MOZ.005.004, MOZ.006.001, MOZ.009.001, MOZ.009.004, MOZ.009.012, MOZ.009.014
+    ]
+# Changed admin 2s of which at least 25% is now in another admin 1, so the admin 1
+# p-code is also left blank
+changed_pcodes_other_admin1:
+  [
+    MLI.004.002, MLI.005.003, MLI.006.001
+  ]
+
+# Leave only admin 2 p-codes blank as the source has each pair's p-codes the other way
+# round from the global p-codes
+no_admin2_pcode_admin2s:
+  - "SOM|Bondhere"
+  - "SOM|Cabdulasis"
+  - "SOM|Heliwa"
+  - "SOM|Hodan"
+  - "TCD|Kobé"
+  - "TCD|Mégri"
+  - "TCD|Tandjilé Centre"
+  - "TCD|Tandjilé Ouest"
