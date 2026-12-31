@@ -12,6 +12,7 @@ from hdx.utilities.dateparse import iso_string_from_datetime
 from hdx.utilities.dictandlist import dict_of_lists_add
 from hdx.utilities.text import get_numeric_if_possible
 
+from hdx.scraper.hno.changed_pcodes import blank_changed_pcodes
 from hdx.scraper.hno.timeperiod_helper import TimePeriodHelper
 
 logger = logging.getLogger(__name__)
@@ -29,6 +30,11 @@ class HAPIOutput:
         self._max_admin = configuration["max_admin"]
         self._population_status_mapping = configuration["population_status_mapping"]
         self._clusters_without_sector = configuration.get("clusters_without_sector", [])
+        self._configuration = configuration
+        self._matching_exceptions = configuration["matching_exceptions"]
+        self._admin_fuzzy_dont = configuration["admin_fuzzy_dont"]
+        self._admin_name_mappings = configuration["admin_name_mappings"]
+        self._no_admin2_pcode_admin2s = configuration["no_admin2_pcode_admin2s"]
 
         self.start_date = iso_string_from_datetime(timeperiod_helper.get_startdate())
         self.end_date = iso_string_from_datetime(timeperiod_helper.get_enddate())
@@ -40,10 +46,20 @@ class HAPIOutput:
         self._rounded_values_by_iso3 = {}
         self._global_rows = {}
 
+    def get_admin_config(self, admin_level: int) -> dict:
+        return {
+            "admin_fuzzy_dont": self._admin_fuzzy_dont,
+            "admin_name_mappings": self._admin_name_mappings.get(admin_level, {}),
+        }
+
     def setup_admins(self):
         self._admins = []
         for i in range(self._max_admin):
-            admin = AdminLevel(admin_level=i + 1, retriever=Read.get_reader())
+            admin = AdminLevel(
+                self.get_admin_config(i + 1),
+                admin_level=i + 1,
+                retriever=Read.get_reader(),
+            )
             if i >= 2:
                 admin.setup_from_url(
                     admin_url=AdminLevel.admin_all_pcodes_url,
@@ -81,7 +97,10 @@ class HAPIOutput:
                 "error": set(),
             }
             provider_adm_names = [row["Admin 1 Name"], row["Admin 2 Name"]]
-            adm_codes = [row["Admin 1 PCode"], row["Admin 2 PCode"]]
+            if countryiso3 in self._matching_exceptions:
+                adm_codes = ["", ""]
+            else:
+                adm_codes = [row["Admin 1 PCode"], row["Admin 2 PCode"]]
             adm_names = ["", ""]
             adm_level, warnings = complete_admins(
                 self._admins,
@@ -89,6 +108,15 @@ class HAPIOutput:
                 provider_adm_names,
                 adm_codes,
                 adm_names,
+            )
+            if (
+                f"{countryiso3}|{provider_adm_names[1]}"
+                in self._no_admin2_pcode_admin2s
+            ):
+                adm_codes[1] = ""
+                adm_names[1] = ""
+            blank_changed_pcodes(
+                self._configuration, countryiso3, adm_level, adm_codes, adm_names
             )
             for warning in warnings:
                 self._error_handler.add_message(
